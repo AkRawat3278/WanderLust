@@ -1,0 +1,52 @@
+<% layout("/layouts/boilerplate.ejs") %>
+<body>
+    <!-- <h4>Create New Listing</h4> -->
+<form method="post" action="/listings" class=" m-4 p-4 shadow rounded bg-light">
+  <h3 class="mb-4 text-center">Create New Listing</h3>
+
+  <div class="row g-3">
+    <!-- Title -->
+    <div class="col-md-6">
+      <label for="title" class="form-label">Title</label>
+      <input name="listing[title]" type="text" class="form-control" id="title" placeholder="Enter title">
+    </div>
+
+    <!-- Price -->
+    <div class="col-md-6">
+      <label for="price" class="form-label">Price</label>
+      <input name="listing[price]" type="number" class="form-control" id="price" placeholder="Enter price">
+    </div>
+
+    <!-- Description (full width) -->
+    <div class="col-12">
+      <label for="description" class="form-label">Description</label>
+      <textarea name="listing[description]" class="form-control" id="description" placeholder="Enter description" rows="3"></textarea>
+    </div>
+
+    <!-- Image URL -->
+    <div class="col-md-6">
+      <label for="image" class="form-label">Image URL</label>
+      <input name="listing[image]" type="text" class="form-control" id="image" placeholder="Enter image URL">
+    </div>
+
+    <!-- Location -->
+    <div class="col-md-6">
+      <label for="location" class="form-label">Location</label>
+      <input name="listing[location]" type="text" class="form-control" id="location" placeholder="Enter location">
+    </div>
+
+    <!-- Country (full width on small, half on large) -->
+    <div class="col-md-6">
+      <label for="country" class="form-label">Country</label>
+      <input name="listing[country]" type="text" class="form-control" id="country" placeholder="Enter country">
+    </div>
+
+    <!-- Submit Button (full width on small, centered on large) -->
+    <div class="col-12 text-center mt-3">
+      <button type="submit" class="btn btn-dark px-4 btn-addListing">Add</button>
+    </div>
+  </div>
+</form>
+
+    
+</body>

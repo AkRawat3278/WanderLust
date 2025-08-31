@@ -1,0 +1,29 @@
+<% layout("/layouts/boilerplate.ejs") %>
+<body>
+   <div class="show-container">
+  <!-- Listing Image -->
+  <div class="listing-image">
+    <img src="<%=listing.image%>" alt="<%=listing.title%>">
+  </div>
+
+  <h3>Listing Details:</h3>
+  <ul>
+    <li><strong>Title:</strong> <%=listing.title%></li>
+    <li><strong>Description:</strong> <%=listing.description%></li>
+    <li><strong>Price:</strong> &#8377;<%=listing.price.toLocaleString("en-IN")%></li>
+    <li><strong>Location:</strong> <%=listing.location%></li>
+    <li><strong>Country:</strong> <%=listing.country%></li>
+  </ul>
+
+  <div class="show-actions">
+    <form method="get" action="/listings/<%=listing._id%>/edit">
+      <button class="btn btn-dark show-btn">Edit</button>
+    </form>
+    <form method="post" action="/listings/<%=listing._id%>/delete?_method=Delete">
+      <button class="btn btn-danger">Delete</button>
+    </form>
+  </div>
+</div>
+
+
+</body>

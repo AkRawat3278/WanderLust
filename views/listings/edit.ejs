@@ -1,0 +1,53 @@
+<% layout("/layouts/boilerplate.ejs") %>
+
+  <body>
+    
+    </h4>
+    <form method="post" action="/listings/<%=listing._id%>/edit?_method=put">
+      <div class="row g-3 m-4 p-4 shadow rounded bg-light">
+        <h3 class="text-center">Edit The Listing</h3>
+        <!-- title -->
+        <div class="col-md-6 mb-4">
+          <label for="title" class="form-label">Title:</label>
+          <input name="listing[title]" value="<%=listing.title%>" type="text" id="title" class="form-control">
+        </div>
+          <!-- price -->
+        <div class="col-md-6 mb-4">
+          <label for="price" class="form-label">Price:</label>
+          <input name="listing[price]" value="<%=listing.price%>" type="number" id="price" class="form-control">
+        </div>
+
+        <!-- description -->
+        <div class="col-md-12 mb-4">
+          <label for="description" class="form-label">Description:</label>
+          <textarea name="listing[description]" rows="3" id="description"
+            class="form-control"><%=listing.description%></textarea>
+        </div>
+
+        <!-- image -->
+        <div class="col-md-12 mb-4">
+          <label for="image" class="form-label">Image URL:</label>
+          <input type="text" id="image" class="form-control" name="listing[image]" value="<%=listing.image%>">"
+        </div>
+
+        
+        <!-- location -->
+        <div class="col-md-6 mb-4">
+          <label for="location" class="form-label">Location:</label>
+          <input name="listing[location]" value="<%=listing.location%>" type="text" id="location" class="form-control">
+        </div>
+        <!-- country -->
+        <div class="col-md-6 mb-4">
+          <label for="country" class="form-label">Country:</label>
+          <input name="listing[country]" value="<%=listing.country%>" type="text" id="country" class="form-control">
+
+        </div>
+        <!-- submit button -->
+        <div class="col text-center m-4">
+          <button  class="btn btn-updateListing">Update</button>
+
+        </div>
+
+      </div>
+    </form>
+  </body>

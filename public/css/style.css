@@ -1,0 +1,252 @@
+body{
+    font-family: 'Roboto Mono', monospace;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    
+}
+
+.container{
+    flex: 1 !important;
+
+}
+/* navbar styling */
+.navbar{
+   height: 5rem;
+   color: #222222 !important;
+   background-color: white !important;
+}
+
+.navbar-nav{
+    background-color: white;
+}
+.nav-link{
+    font-size: 1.1rem !important;
+    margin-right: 1rem;
+    color: #222222 !important;
+}
+
+.feather-compass{
+    width: 3rem;
+    height:3rem;
+    color:  #ff7e5f;
+}
+
+/* footer styling */
+.f-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem;
+    background-color: #f8f8f8;
+    color: #222222;
+    height: 8rem;
+    font-size: 1.5rem;
+}
+/* equal width trick for desktop */
+.f-socials,
+.f-links,
+.brandcopyrigtht {
+    flex: 1;
+    text-align: center;
+}
+
+.f-container a {
+  color: #222222;
+  text-decoration: none;
+  margin: 0 0.5rem;
+}
+.f-container a:hover {
+  text-decoration: underline;
+  color: #ff7e5f;
+}
+
+.brandcopyrigtht p{
+    margin: 0;
+}
+
+/* 📱 Medium devices and below */
+@media (max-width: 1200px) {
+  .f-container {
+    flex-direction: column;   /* stack vertically */
+    text-align: center;
+    height: 7rem;
+    font-size: 1.1rem;
+    /* gap: 0.5rem;             space between items */
+  }
+
+  .f-socials,
+  .f-links,
+  .brandcopyrigtht {
+    flex: none;               /* remove equal width */
+    text-align: center;       /* center all items */
+  }
+}
+
+/* styling for cards in listings index page */
+
+.listing-link{
+    text-decoration: none;
+
+}
+
+.card{
+    border: none !important;
+    /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+    height: 100%; */
+}
+
+.card-img-top{
+  border-radius: 1rem !important;
+  object-fit: cover !important;
+  height: 15rem !important;
+}
+
+.card-text{
+  font-weight: 500 !important;
+}
+
+.card-img-overlay{
+  opacity: 0;
+}
+.card-img-overlay:hover{
+  opacity: 0.3;
+  background-color: white;
+}
+
+/* Add new listing styling */
+.btn-addListing{
+    background-color:#ff7e5f !important;
+    border: none !important;
+    padding: 0.5rem 1.5rem !important;
+    font-size: 1.2rem !important;
+   color: white !important;
+}
+
+/* update listing button styling */
+.btn-updateListing{
+    background-color:#ff7e5f !important;
+    border: none !important;
+    padding: 0.5rem 1.5rem !important;
+    font-size: 1.2rem !important;
+   color: white !important;
+}
+
+
+/* show route css  */
+/* Container */
+.show-container {
+  max-width: 750px;
+  margin: 40px auto;
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* Listing Image */
+.listing-image {
+  width: 100%;
+  height: 320px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.listing-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;   /* keeps aspect ratio, crops excess */
+  transition: transform 0.3s ease;
+}
+
+.listing-image img:hover {
+  transform: scale(1.05);
+}
+
+/* Heading */
+.show-container h3 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 20px;
+  text-align: center;
+  border-bottom: 2px solid #f1f1f1;
+  padding-bottom: 10px;
+}
+
+/* Details list */
+.show-container ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.show-container ul li {
+  font-size: 1.1rem;
+  padding: 10px 15px;
+  border-bottom: 1px solid #eee;
+  color: #444;
+}
+
+.show-container ul li strong {
+  color: #2c3e50;
+  margin-right: 8px;
+}
+
+.show-container ul li:last-child {
+  border-bottom: none;
+}
+
+/* Buttons area */
+.show-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.show-actions .btn {
+  padding: 10px 20px !important;
+  font-size: 1.1rem !important;
+  border: none !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  transition: background-color 0.3s ease !important;
+}
+
+.show-actions .show-btn{
+  background-color:#ff7e5f !important;
+}
+/* Responsive */
+@media (max-width: 600px) {
+  .show-container {
+    margin: 20px 10px;
+    padding: 15px;
+  }
+
+  .listing-image {
+    height: 220px;
+  }
+
+  .show-container h3 {
+    font-size: 1.5rem;
+  }
+
+  .show-container ul li {
+    font-size: 1rem;
+    padding: 8px 10px;
+  }
+
+  .show-actions {
+    /* flex-direction: column; */
+    gap: 20px;
+  }
+
+  
+}
