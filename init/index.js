@@ -21,6 +21,7 @@ async function main() {
 
 const initdbs= async ()=>{
     await Listing.deleteMany({});
+    initData.data= initData.data.map((obj)=>({...obj,owner: "693699a6025bdc8e1a8278c4",})); // har object me owner key add krdi jisme user id hai
     await Listing.insertMany(initData.data);//initData object me  key data ki value chahiye isliye
     console.log("initialization sucessfull");
 

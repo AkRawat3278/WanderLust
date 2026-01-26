@@ -250,3 +250,22 @@ body{
 
   
 }
+
+/* // Review Section Styling */
+.custom-color {
+  background-color: #ff5733 !important;      /* custom orange text */
+  color: white !important;
+}
+
+.review-list{
+  list-style-type: none;
+  color: #222222 !important;
+}
+
+
+/* login and signup form styling */
+.loginform{
+  width: 20rem !important;
+  margin: 2rem auto !important;
+  padding: 2rem !important;
+} 

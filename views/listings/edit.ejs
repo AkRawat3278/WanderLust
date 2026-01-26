@@ -3,43 +3,49 @@
   <body>
     
     </h4>
-    <form method="post" action="/listings/<%=listing._id%>/edit?_method=put">
+    <form method="post" action="/listings/<%=listing._id%>/edit?_method=put"  class="needs-validation" novalidate>
       <div class="row g-3 m-4 p-4 shadow rounded bg-light">
         <h3 class="text-center">Edit The Listing</h3>
         <!-- title -->
         <div class="col-md-6 mb-4">
           <label for="title" class="form-label">Title:</label>
-          <input name="listing[title]" value="<%=listing.title%>" type="text" id="title" class="form-control">
+          <input name="listing[title]" value="<%=listing.title%>" type="text" id="title" class="form-control" required>
+          <div class="valid-feedback">title looks good!</div>
         </div>
           <!-- price -->
         <div class="col-md-6 mb-4">
           <label for="price" class="form-label">Price:</label>
-          <input name="listing[price]" value="<%=listing.price%>" type="number" id="price" class="form-control">
+          <input name="listing[price]" value="<%=listing.price%>" type="number" id="price" class="form-control" required>
+          <div class="invalid-feedback">enter valid amount!</div>
         </div>
 
         <!-- description -->
         <div class="col-md-12 mb-4">
           <label for="description" class="form-label">Description:</label>
           <textarea name="listing[description]" rows="3" id="description"
-            class="form-control"><%=listing.description%></textarea>
+            class="form-control" required><%=listing.description%></textarea>
+            <div class="invalid-feedback">Description is required!</div>
         </div>
 
         <!-- image -->
         <div class="col-md-12 mb-4">
           <label for="image" class="form-label">Image URL:</label>
-          <input type="text" id="image" class="form-control" name="listing[image]" value="<%=listing.image%>">"
+          <input type="text" id="image" class="form-control" name="listing[image]" value="<%=listing.image%>"  required>
+          <div class="invalid-feedback">Image cannot be empty!</div>
         </div>
 
         
         <!-- location -->
         <div class="col-md-6 mb-4">
           <label for="location" class="form-label">Location:</label>
-          <input name="listing[location]" value="<%=listing.location%>" type="text" id="location" class="form-control">
+          <input name="listing[location]" value="<%=listing.location%>" type="text" id="location" class="form-control" required>
+          <div class="invalid-feedback">Location cannot be empty!</div>
         </div>
         <!-- country -->
         <div class="col-md-6 mb-4">
           <label for="country" class="form-label">Country:</label>
-          <input name="listing[country]" value="<%=listing.country%>" type="text" id="country" class="form-control">
+          <input name="listing[country]" value="<%=listing.country%>" type="text" id="country" class="form-control"  required>
+          <div class="invalid-feedback">country is needed!</div>
 
         </div>
         <!-- submit button -->

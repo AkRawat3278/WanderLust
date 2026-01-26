@@ -1,0 +1,193 @@
+const express= require("express");// requiring the express app
+const app= express();
+//require ejs-mate
+const ejsMate= require("ejs-mate");
+app.engine("ejs",ejsMate);  // use ejs-locals for all ejs templates:(iska matlab hai har jes file ke liye ejs-mate use kro)
+
+app.use(express.json()); // for json data
+app.use(express.urlencoded({extended:true}));//for form data
+
+//require method override
+const methodOverride = require('method-override')
+// override with POST having ?_method=DELETE
+app.use(methodOverride('_method'))
+
+
+//require path library
+const path= require('path');
+//view engine ko set krna hai
+app.set("view engine","ejs");
+app.set("views",(path.join(__dirname,"views")));
+//serving static files
+app.use(express.static(path.join(__dirname,"public")));
+
+
+//require the wrapAsync utility
+const wrapAsync= require("./utils/wrapAsync.js");
+//require the custom error class
+const ExpressError= require("./utils/ExpressError.js");
+//require listing schema for validation
+const {listingSchema,reviewSchema}= require("./schema.js");
+//require review schema for validation
+// const {reviewSchema}= require("./schema.js");
+
+//import the review model
+const Review= require("./models/review.js");
+//import the listing model
+const Listing= require("./models/listing.js");
+//require the mongoose
+const mongoose= require('mongoose');
+
+//connecting to mongodb database
+const mongo_url= "mongodb://127.0.0.1:27017/wanderlust";
+main()
+.then(console.log("connection successfull"))
+.catch(err => console.log(err));
+
+async function main() {
+  await mongoose.connect(mongo_url);
+
+  // use `await mongoose.connect('mongodb://user:password@127.0.0.1:27017/test');` if your database has auth enabled
+}
+
+//home route
+app.get("/",(req,res)=>{
+    console.log("server is working");
+    res.send("working");
+})
+
+//middleware for validating the listing data using joi schema
+let validatelisting= (req,res,next)=>{
+    const {error}= listingSchema.validate(req.body);
+    if(error){
+        let errormsg= error.details.map(el=>el.message).join(","); //yeh array of object deta hai , humein sirf message chahiye
+        throw new ExpressError(400,errormsg); //400 is bad request
+    }else{
+        next();
+    }
+};
+//middleware for validating the review data using joi schema
+let validateReview= (req,res,next)=>{
+    const {error}= reviewSchema.validate(req.body);
+    if(error){
+        let errormsg= error.details.map(el=>el.message).join(","); //yeh array of object deta hai , humein sirf message chahiye
+        throw new ExpressError(400,errormsg); //400 is bad request
+    }else{
+        next();
+    }
+};
+
+//index route for showing alllisting 
+app.get("/listings", wrapAsync(async (req,res)=>{
+    const allListing= await Listing.find();
+    res.render("listings/index", {allListing});
+}));
+
+//create -new listing route form
+app.get("/listings/new",(req,res)=>{
+    res.render("listings/new");
+})
+
+//post request for updating data into db for new listing
+app.post("/listings",validatelisting, wrapAsync(async (req,res)=>{
+    // let {title,description,image,price,location,country}= req.body;
+    // if(!req.body.listing) throw new ExpressError(400,"Invalid listing data"); //400 is bad request
+    
+    // let {listing}= req.body;  //aise krna better hai 
+    const newlisting= new Listing(req.body.listing);
+    // const newlisting = new Listing({ title:title,description:description,image: image, price: price, location:location, country:country});
+    const addedlisting= await newlisting.save();
+    res.redirect("/listings");
+      
+}));
+
+//edit route form
+app.get("/listings/:id/edit", wrapAsync(async (req,res)=>{
+    let  {id}= req.params;
+    // console.log(id);
+    const listing= await Listing.findById(id);
+    res.render("listings/edit",{listing});
+
+
+}));
+
+//put request to update the listing
+app.put("/listings/:id/edit",wrapAsync( async (req,res)=>{
+    let  {id}= req.params;
+    // const updatedlisting= new Listing(req.body.listing); //humko new new document nhi bnana hai , isko hi update krna hai 
+    if(!req.body.listing) throw new ExpressError(400,"Invalid listing data"); //400 is bad request
+    await Listing.findByIdAndUpdate(id,req.body.listing);
+    res.redirect(`/listings/${id}`);
+
+}));
+
+//delete listing route 
+app.delete("/listings/:id/delete",wrapAsync(async(req,res)=>{
+    let {id}= req.params;
+    await Listing.findByIdAndDelete(id);
+    res.redirect("/listings");
+}));
+
+//show route
+app.get("/listings/:id", wrapAsync(async(req,res)=>{
+    let  {id}= req.params;
+    //console.log(id);
+    const listing= await Listing.findById(id).populate("reviews"); //populate krna hai kyuki reviews mein sirf id store hoti hai , humein pura review chahiye
+    res.render("listings/show", {listing});
+
+}));
+
+//creating post route for adding reviews
+app.post("/listings/:id/reviews", validateReview, wrapAsync(async(req,res)=>{
+    let {id}= req.params;
+    const listing= await Listing.findById(id);
+    const review= new Review(req.body.review);
+    listing.reviews.push(review);
+    await review.save();
+    await listing.save();
+    // console.log(review);
+    res.redirect(`/listings/${id}`);
+
+}));
+
+//delete route for deleting review
+app.delete("/listings/:id/reviews/:reviewId", wrapAsync(async(req,res)=>{
+    let {id, reviewId}= req.params;
+    //pull operator use krna hai review id ko listing ke reviews array se
+    await Listing.findByIdAndUpdate(id,{$pull: {reviews: reviewId}});
+    await Review.findByIdAndDelete(reviewId);
+    res.redirect(`/listings/${id}`);
+}));
+
+//testing route
+// app.get("/test",async (req,res)=>{
+//     let samplelisting= new Listing(
+//         {
+//             title:"Rayan the villa",
+//             description:"old style natural view villa near beach",
+//             price:20000,
+//             location:"goa",
+//             country:"india",
+//         }
+//     );
+//     await samplelisting.save();
+//     console.log("sample data created");
+//     res.send("yes done creation");
+// })
+
+//creating 404 error handling middleware for all other routes
+app.all("*",(req,res,next)=>{
+   
+    next(new ExpressError(404,"page not found"));
+});
+//creating error handling middleware
+app.use((err,req,res,next)=>{
+    const {statusCode=500, message="something went wrong"}= err;
+    res.status(statusCode).render("listings/error",{err});
+
+});
+
+//start the server
+app.listen(3000,()=>{
+    console.log("server is running on port 3000");
+})

@@ -6,6 +6,13 @@ app.engine("ejs",ejsMate);  // use ejs-locals for all ejs templates:(iska matlab
 
 app.use(express.json()); // for json data
 app.use(express.urlencoded({extended:true}));//for form data
+//require session
+const session= require('express-session');
+const flash= require('connect-flash');
+//require passport for authentication
+const passport= require('passport');
+const LocalStrategy= require('passport-local');
+const User= require('./models/user.js');
 
 //require method override
 const methodOverride = require('method-override')
@@ -22,8 +29,24 @@ app.set("views",(path.join(__dirname,"views")));
 app.use(express.static(path.join(__dirname,"public")));
 
 
+//require the wrapAsync utility
+const wrapAsync= require("./utils/wrapAsync.js");
+//require the custom error class
+const ExpressError= require("./utils/ExpressError.js");
+//require listing schema for validation
+const {listingSchema,reviewSchema}= require("./schema.js");
+//require review schema for validation
+// const {reviewSchema}= require("./schema.js");
+
+//import the review model
+const Review= require("./models/review.js");
 //import the listing model
 const Listing= require("./models/listing.js");
+//requiring the routes
+const listingsRouter= require("./routes/listings.js");
+const reviewsRouter= require("./routes/reviews.js");
+const usersRouter= require("./routes/users.js");
+
 //require the mongoose
 const mongoose= require('mongoose');
 
@@ -38,90 +61,67 @@ async function main() {
 
   // use `await mongoose.connect('mongodb://user:password@127.0.0.1:27017/test');` if your database has auth enabled
 }
-
+//session configuration
+const sessionOptions={
+    secret:"thisismysecret",
+    resave:false,
+    saveUninitialized:true,
+    cookie:{
+        expires: Date.now()+ 1000*60*60*24*7, //7 days
+        maxAge: 1000*60*60*24*7, //7 days
+        httpOnly:true //client side script se access na ho
+    }
+};
 //home route
 app.get("/",(req,res)=>{
     console.log("server is working");
     res.send("working");
 })
+//session and flash middleware
+app.use(session(sessionOptions));
+app.use(flash()); //use flash after session
+//passport middleware
+app.use(passport.initialize()); //initializing passport
+app.use(passport.session()); //use passport to manage session
+//configure passport to use local strategy
+passport.use(new LocalStrategy(User.authenticate())); //yeh authenticate method passport local mongoose provide krta hai
+passport.serializeUser(User.serializeUser()); //yeh user ko session me store krne ke liye hai
+passport.deserializeUser(User.deserializeUser()); //yeh session se user ko nikalne ke liye hai
 
-//index route for showing alllisting 
-app.get("/listings", async (req,res)=>{
-    const allListing= await Listing.find();
-    res.render("listings/index", {allListing});
-})
 
-//create -new listing route form
-app.get("/listings/new",(req,res)=>{
-    res.render("listings/new");
-})
-
-//post request for updating data into db for new listing
-app.post("/listings",async (req,res)=>{
-    // let {title,description,image,price,location,country}= req.body;
-    // let {listing}= req.body;  //aise krna better hai 
-    const newlisting= new Listing(req.body.listing);
-    // const newlisting = new Listing({ title:title,description:description,image: image, price: price, location:location, country:country});
-    const addedlisting= await newlisting.save();
-    res.redirect("/listings");
-      
+//flash middleware
+app.use((req,res,next)=>{
+    res.locals.success= req.flash("success");
+    res.locals.error= req.flash("error");
+    res.locals.currentUser= req.user; //passport ye req.user me current logged in user ko store krta hai
+    next();
 });
 
-//edit route form
-app.get("/listings/:id/edit", async (req,res)=>{
-    let  {id}= req.params;
-    // console.log(id);
-    const listing= await Listing.findById(id);
-    res.render("listings/edit",{listing});
+//Demo user route for creating a user
+app.get("/DemoUser", async(req,res)=>{
+    const fakeUser= new User({username:"DemoUser", email:"student@gmail.com"});
+    if(await User.findOne({username:"DemoUser"})){
+        return res.send("user already exists");
+    }
+    const RegisteredUser= await User.register(fakeUser,"student");
+    res.send(RegisteredUser);
+});
 
+app.use("/listings",listingsRouter); //using the listings routes
+app.use("/listings/:id/reviews",reviewsRouter); //using the reviews routes
+app.use("/",usersRouter); //using the users routes
 
-})
+//creating 404 error handling middleware for all other routes
+app.all("*",(req,res,next)=>{
+   
+    next(new ExpressError(404,"page not found"));
+});
+//creating error handling middleware
+app.use((err,req,res,next)=>{
+    const {statusCode=500, message="something went wrong"}= err;
+    res.status(statusCode).render("listings/error",{err});
 
-//put request to update the listing
-app.put("/listings/:id/edit", async (req,res)=>{
-    let  {id}= req.params;
-    // const updatedlisting= new Listing(req.body.listing); //humko new new document nhi bnana hai , isko hi update krna hai 
-    
-    await Listing.findByIdAndUpdate(id,req.body.listing);
-    res.redirect(`/listings/${id}`);
-
-})
-
-//delete listing route 
-app.delete("/listings/:id/delete",async(req,res)=>{
-    let {id}= req.params;
-    await Listing.findByIdAndDelete(id);
-    res.redirect("/listings");
-})
-
-//show route
-app.get("/listings/:id", async(req,res)=>{
-    let  {id}= req.params;
-    //console.log(id);
-    const listing= await Listing.findById(id);
-    res.render("listings/show", {listing});
-
-})
-
-
-
-
-//testing route
-// app.get("/test",async (req,res)=>{
-//     let samplelisting= new Listing(
-//         {
-//             title:"Rayan the villa",
-//             description:"old style natural view villa near beach",
-//             price:20000,
-//             location:"goa",
-//             country:"india",
-//         }
-//     );
-//     await samplelisting.save();
-//     console.log("sample data created");
-//     res.send("yes done creation");
-// })
-
+});
 
 //start the server
 app.listen(3000,()=>{

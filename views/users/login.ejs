@@ -1,0 +1,30 @@
+<% layout("/layouts/boilerplate.ejs") %>
+
+<body>
+    <form method="post" action="/LoginUp" class="needs-validation" novalidate>
+      <div class="row g-3 loginform shadow rounded bg-light" >
+        <h3 class="text-center">Login Now</h3>
+        <!-- username -->
+        <div class="col-12 mb-4">
+          <label for="username" class="form-label">Username:</label>
+          <input name="username" type="text" id="username" class="form-control" required>
+          <div class="valid-feedback">username looks good!</div>
+        </div>
+        
+        <!-- password -->
+        <div class="col-12 mb-4">
+          <label for="password" class="form-label">Password:</label>
+          <input name="password" type="password" id="password"
+            class="form-control" required>
+            <div class="invalid-feedback">Password is required!</div>
+        </div>
+
+        
+        <!-- submit button -->
+        <div class="col text-center m-4">
+          <button  class="btn btn-updateListing">Login</button>
+
+        </div>
+
+      </div>
+</body>

@@ -10,6 +10,14 @@
         <a class="nav-link" aria-current="page" href="/listings">AllListings</a>
         <a class="nav-link" href="/listings/new">AddNewListing</a>   
       </div>
+      <div class="navbar-nav ms-auto">
+        <%if(!currentUser){ %>
+        <a class="nav-link" href="/SignUp" >SignUp</a>
+        <a class="nav-link" href="/Login" >Login</a>
+        <% } else { %>
+        <a class="nav-link" href="/Logout" >Logout</a>
+        <% } %>
+      </div>
     </div>
   </div>
 </nav>
